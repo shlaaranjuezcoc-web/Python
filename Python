@@ -1,0 +1,97 @@
+from datetime import datetime
+
+tasks = []
+
+def add_task():
+    while True:
+        task_name = input("Enter a task (or type 'done' to finish): ")
+        if task_name.lower() == "done":
+            print("âœ… Finished adding tasks!")
+            break
+
+        # Input start date
+        start_date_time_str = input("Enter starting date and time (DD - HH:MM AM/PM): ")
+        try:
+            now = datetime.now()
+            full_start_str = f"{now.year}-{now.month:02d}-{start_date_time_str}"
+            start_date = datetime.strptime(full_start_str, "%Y-%m-%d - %I:%M %p")
+
+            # âœ… If start date is in the past, reset to current date/time
+            if start_date < now:
+                print("âš ï¸ Start date is in the past. Using current date and time instead.")
+                start_date = now
+
+        except ValueError:
+            print("âŒ Invalid start format. Use DD - HH:MM AM/PM (e.g., 09 - 02:30 PM).")
+            continue
+
+        # Input due date
+        due_date_time_str = input("Enter due date and time (DD - HH:MM AM/PM): ")
+        try:
+            full_due_str = f"{now.year}-{now.month:02d}-{due_date_time_str}"
+            due_date = datetime.strptime(full_due_str, "%Y-%m-%d - %I:%M %p")
+
+            # âœ… If due date is in the past, reset to current date/time
+            if due_date < now:
+                print("âš ï¸ Due date is in the past. Using current date and time instead.")
+                due_date = now
+
+            # Ensure due date is after start date
+            if due_date < start_date:
+                print("âŒ Due date must be after start date.")
+                continue
+
+            tasks.append({"task": task_name, "start_date": start_date, "due_date": due_date})
+            print(f"ðŸ—‚ï¸ Task added: '{task_name}' (Start: {start_date.strftime('%d %I:%M %p')}, Due: {due_date.strftime('%d %I:%M %p')})")
+
+        except ValueError:
+            print("âŒ Invalid due format. Use DD - HH:MM AM/PM (e.g., 09 - 02:30 PM).")
+
+def view_tasks():
+    if not tasks:
+        print("ðŸ“­ No tasks to show.")
+    else:
+        sorted_tasks = sorted(tasks, key=lambda x: x["due_date"])
+        print("\nðŸ“ Your Tasks (Sorted by Due date):")
+        for i, item in enumerate(sorted_tasks, start=1):
+            print(f"{i}. {item['task']} - Start: {item['start_date'].strftime('%d %I:%M %p')}, Due: {item['due_date'].strftime('%d %I:%M %p')}")
+
+def remove_task():
+    if not tasks:
+        print("ðŸ“­ No tasks to remove.")
+        return
+
+    view_tasks()
+    try:
+        index = int(input("Enter the task number to remove: ")) - 1
+        sorted_tasks = sorted(tasks, key=lambda x: x["due_date"])
+        if 0 <= index < len(sorted_tasks):
+            removed = sorted_tasks[index]
+            tasks.remove(removed)
+            print(f"ðŸ—‘ï¸ Removed task: '{removed['task']}'")
+        else:
+            print("âŒ Invalid task number.")
+    except ValueError:
+        print("âŒ Please enter a valid number.")
+
+while True:
+    print("------------------------------------------")
+    print("\nðŸ“Œ TO-DO LIST MENU")
+    print("1. Add a task")
+    print("2. View tasks (sorted by day and time)")
+    print("3. Remove a task")
+    print("4. Exit")
+    print("------------------------------------------")
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        add_task()
+    elif choice == "2":
+        view_tasks()
+    elif choice == "3":
+        remove_task()
+    elif choice == "4":
+        print("ðŸ‘‹ Exiting the program. Goodbye!")
+        break
+    else:
+        print("âŒ Invalid choice. Please select 1, 2, 3, or 4.")
